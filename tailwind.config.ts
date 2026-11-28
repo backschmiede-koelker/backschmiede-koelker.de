@@ -28,7 +28,7 @@ const config: Config = {
           "100%": { transform: "translateX(0)", opacity: "1" },
         },
       },
-      typography: (theme: (path: string) => string) => ({
+      typography: ({ theme }) => ({
         DEFAULT: {
           css: {
             color: theme("colors.zinc.800"),

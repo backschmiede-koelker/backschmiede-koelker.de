@@ -11,3 +11,5 @@ Dockerfile
 *.tar
 *.tar.gz
 .env.*
+.env
+server.txt

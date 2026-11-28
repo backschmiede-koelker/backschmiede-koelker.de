@@ -8,7 +8,7 @@ import DeleteButton from "../delete-button";
 import { createTimeline, deleteTimeline, updateTimeline, getSectionById } from "../../actions";
 import { useSortableList } from "../dnd/use-sortable-list";
 import ReorderHeader from "../dnd/reorder-header";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { History } from "lucide-react";
 
 type TimelineDTO = AboutSectionDTO["timeline"][number];

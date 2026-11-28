@@ -1,8 +1,8 @@
 # compose.yml
 services:
   backschmiede-koelker:
-    image: ${IMAGE_REFERENCE:-ghcr.io/backschmiede-koelker/backschmiede-koelker.de:latest}
-    pull_policy: ${IMAGE_PULL_POLICY:-always}
+    image: ${IMAGE_REFERENCE:?Set IMAGE_REFERENCE to the release image}
+    pull_policy: ${IMAGE_PULL_POLICY:-never}
     container_name: backschmiede-koelker
     restart: unless-stopped
     init: true

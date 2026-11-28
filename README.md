@@ -234,3 +234,32 @@ unset ADMIN_USERNAME ADMIN_PASSWORD
 Use `ADMIN_SEED_MODE=create` instead when the username must only be created if
 it does not exist. Keep `ADMIN_SEED_MODE=off` in `.env.prod` during normal
 starts and restores.
+
+
+## Manueller Deploy auf webserver-02
+
+Der Deploy startet Prisma mit `migrate deploy` im neuen Image, bevor der Dienst gewechselt wird. Für die lokale Probe denselben Befehl mit einer lokalen PostgreSQL-URL ausführen.
+
+1. Für einen geprüften Commit das Linux/amd64-Image bauen und dabei
+   `--label org.opencontainers.image.revision=<vollständiger-commit>` setzen.
+2. Das Image mit `docker save` exportieren, den SHA-256-Wert mit dem Ziel
+   vergleichen und auf dem Server mit `docker load` importieren. Vor dem
+   Start ein überprüftes PostgreSQL-Backup der Anwendungsdatenbank anlegen.
+3. `compose.yml` und `ops/deploy.sh` aus genau diesem Commit unter
+   `/srv/backschmiede-koelker.de/.releases/<vollständiger-commit>/` ablegen.
+   Den Namen dort als `compose.yml` bzw. `deploy.sh` beibehalten.
+4. Auf dem Server den Deploy als berechtigter Docker-Operator starten.
+
+   ```sh
+   sh /srv/backschmiede-koelker.de/.releases/<vollständiger-commit>/deploy.sh <vollständiger-commit> <image-tag-oder-digest>
+   ```
+
+Das Deployment verwendet die vorhandene Server-Umgebung im Projektverzeichnis.
+Der Dienst muss den Compose-Healthcheck bestehen. Danach zeigen
+`.current-revision` und `.env.deploy` auf den freigegebenen Commit und das
+lokale Image. Bei einem fehlgeschlagenen Start versucht das Skript, das vorherige
+Image wieder zu starten. Eine Datenbankwiederherstellung ist ein eigener Schritt.
+
+Nach dem Wechsel von Auth.js 5 Beta auf die stabile NextAuth-Version werden
+die vorhandenen Admin-Konten mit ihren bisherigen Passwörtern weiterverwendet.
+Eine bestehende Sitzung muss beim ersten Besuch neu angemeldet werden.

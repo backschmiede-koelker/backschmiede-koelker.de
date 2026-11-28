@@ -11,7 +11,7 @@ import SectionAddPicker from "./components/section-add-picker";
 import { reorderMiddleSections } from "./actions";
 
 import { useSortableList } from "./components/dnd/use-sortable-list";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import AdminPageHeader from "../components/admin-page-header";
 

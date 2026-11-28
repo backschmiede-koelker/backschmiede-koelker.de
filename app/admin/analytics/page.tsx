@@ -11,12 +11,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Admin - Analytics | Backschmiede Kölker",
-  description: "Cookieless Analytics für die Backschmiede Kölker einsehen.",
+  title: "Admin - Analytics | Backschmiede KÃ¶lker",
+  description: "Cookieless Analytics fÃ¼r die Backschmiede KÃ¶lker einsehen.",
   alternates: { canonical: "/admin/analytics" },
   openGraph: {
-    title: "Admin - Analytics | Backschmiede Kölker",
-    description: "Cookieless Analytics für die Backschmiede Kölker einsehen.",
+    title: "Admin - Analytics | Backschmiede KÃ¶lker",
+    description: "Cookieless Analytics fÃ¼r die Backschmiede KÃ¶lker einsehen.",
     url: "/admin/analytics",
     type: "website",
   },
@@ -27,6 +27,11 @@ type Search = Record<string, string | string[] | undefined>;
 type CountRow = { key: string; count: number };
 
 type DailyRow = { day: string; pv: number; uv: number };
+
+function hashEntries(reply: unknown) {
+  if (reply === null || typeof reply !== "object" || Array.isArray(reply)) return [];
+  return Object.entries(reply).filter((entry): entry is [string, string] => typeof entry[1] === "string");
+}
 
 type PerfSummary = {
   totalCount: number;
@@ -90,8 +95,7 @@ async function aggregateHashCounts(prefixKey: string, days: string[], limit = 10
 
   const totals = new Map<string, number>();
   for (const raw of res) {
-    const obj = (raw || {}) as Record<string, string>;
-    for (const [k, v] of Object.entries(obj)) {
+    for (const [k, v] of hashEntries(raw)) {
       const n = Number(v);
       if (!Number.isFinite(n)) continue;
       totals.set(k, (totals.get(k) || 0) + n);
@@ -135,7 +139,7 @@ function percentileFromHistogram(hist: Map<string, number>, p: number): number |
   for (const e of entries) {
     acc += e.count;
     if (acc >= target) {
-      // wir geben die Bucket-Obergrenze als konservative Schätzung zurück
+      // wir geben die Bucket-Obergrenze als konservative SchÃ¤tzung zurÃ¼ck
       if (e.upper !== null) return e.upper;
       // open-ended: als grobe Obergrenze -> letztes PERF_BUCKETS_MS + 1
       return PERF_BUCKETS_MS[PERF_BUCKETS_MS.length - 1] + 1;
@@ -163,11 +167,11 @@ async function fetchPerfSummary(prefix: string, days: string[]): Promise<PerfSum
 
   let i = 0;
   for (let idx = 0; idx < days.length; idx++) {
-    const rawHist = (res[i++] || {}) as Record<string, string>;
+    const rawHist = res[i++];
     const rawSum = res[i++] ?? "0";
     const rawCount = res[i++] ?? "0";
 
-    for (const [k, v] of Object.entries(rawHist)) {
+    for (const [k, v] of hashEntries(rawHist)) {
       const n = Number(v);
       if (!Number.isFinite(n)) continue;
       hist.set(k, (hist.get(k) || 0) + n);
@@ -201,15 +205,15 @@ async function fetchSlowPaths(prefix: string, days: string[], limit = 10) {
 
   let i = 0;
   for (let idx = 0; idx < days.length; idx++) {
-    const rawSum = (res[i++] || {}) as Record<string, string>;
-    const rawCnt = (res[i++] || {}) as Record<string, string>;
+    const rawSum = res[i++];
+    const rawCnt = res[i++];
 
-    for (const [path, v] of Object.entries(rawSum)) {
+    for (const [path, v] of hashEntries(rawSum)) {
       const n = Number(v);
       if (!Number.isFinite(n)) continue;
       sumTotals.set(path, (sumTotals.get(path) || 0) + n);
     }
-    for (const [path, v] of Object.entries(rawCnt)) {
+    for (const [path, v] of hashEntries(rawCnt)) {
       const n = Number(v);
       if (!Number.isFinite(n)) continue;
       cntTotals.set(path, (cntTotals.get(path) || 0) + n);
@@ -283,13 +287,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 md:px-8 py-8 md:py-12 min-w-0 overflow-x-hidden">
-      <AdminPageHeaderServer title="Analytics" subtitle="Übersichtliche, cookieless Zahlen ohne Cookies oder Identifier." />
+      <AdminPageHeaderServer title="Analytics" subtitle="Ãœbersichtliche, cookieless Zahlen ohne Cookies oder Identifier." />
 
       <section className="mb-5">
         <AnalyticsFilters initial={{ range }} />
       </section>
 
-      <Card title="Seitenaufrufe (alle Aufrufe)" help="Zählt jeden Seitenaufruf - auch wenn dieselbe Person mehrere Seiten anschaut oder neu lädt.">
+      <Card title="Seitenaufrufe (alle Aufrufe)" help="ZÃ¤hlt jeden Seitenaufruf - auch wenn dieselbe Person mehrere Seiten anschaut oder neu lÃ¤dt.">
         <LineChart data={pvData} yLabel="Anzahl Aufrufe" xLabel="Datum" className="w-full" />
         <div className="mt-3 text-sm opacity-80">
           Summe im Zeitraum: <span className="font-semibold">{totalPV}</span>
@@ -300,8 +304,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </Card>
 
       <Card
-        title="Unique Users pro Tag (Schätzung)"
-        help="Basiert auf einem täglich wechselnden, nicht rückrechenbaren HMAC-Zähler (HLL). Keine Cookies, keine IP-Speicherung."
+        title="Unique Users pro Tag (SchÃ¤tzung)"
+        help="Basiert auf einem tÃ¤glich wechselnden, nicht rÃ¼ckrechenbaren HMAC-ZÃ¤hler (HLL). Keine Cookies, keine IP-Speicherung."
         className="mt-5"
       >
         <LineChart data={uData} yLabel="Unique Users" xLabel="Datum" className="w-full" />
@@ -355,7 +359,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </Card>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <Card title="Beliebte Seiten" help="Welche Seiten im Zeitraum am häufigsten besucht wurden.">
+        <Card title="Beliebte Seiten" help="Welche Seiten im Zeitraum am hÃ¤ufigsten besucht wurden.">
           <div className="space-y-2">
             {topPages.map((r, i) => (
               <BarRow key={`${r.key}-${i}`} label={r.key} value={r.count} max={maxPage} />
@@ -364,10 +368,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </div>
         </Card>
 
-        <Card title="Geräte & Sprachen" help="Geräteklasse (mobile/desktop) und Sprachen (2-stellig) im Zeitraum.">
+        <Card title="GerÃ¤te & Sprachen" help="GerÃ¤teklasse (mobile/desktop) und Sprachen (2-stellig) im Zeitraum.">
           <div className="grid gap-6 md:grid-cols-2">
             <div>
-              <div className="text-xs font-medium mb-1 opacity-75">Geräte</div>
+              <div className="text-xs font-medium mb-1 opacity-75">GerÃ¤te</div>
               <div className="space-y-3">
                 {deviceDist.map((d, i) => (
                   <BarRow key={`${d.key}-${i}`} label={d.key} value={d.count} max={maxDev} />
@@ -410,26 +414,26 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       <Card
         title="Collector-Performance (aggregiert)"
-        help="Gemessen wird die serverseitige Verarbeitungsdauer des Analytics-Collectors. Gespeichert werden nur aggregierte Kennzahlen (p50/p95/Ø)."
+        help="Gemessen wird die serverseitige Verarbeitungsdauer des Analytics-Collectors. Gespeichert werden nur aggregierte Kennzahlen (p50/p95/Ã˜)."
         className="mt-5"
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-zinc-200/60 dark:border-zinc-800/60 p-3">
-            <div className="text-xs opacity-75">Ø (Durchschnitt)</div>
+            <div className="text-xs opacity-75">Ã˜ (Durchschnitt)</div>
             <div className="text-lg font-semibold tabular-nums">{perf.avgMs} ms</div>
           </div>
           <div className="rounded-xl border border-zinc-200/60 dark:border-zinc-800/60 p-3">
             <div className="text-xs opacity-75">p50</div>
-            <div className="text-lg font-semibold tabular-nums">{perf.p50Ms ?? "—"}{perf.p50Ms ? " ms" : ""}</div>
+            <div className="text-lg font-semibold tabular-nums">{perf.p50Ms ?? "â€”"}{perf.p50Ms ? " ms" : ""}</div>
           </div>
           <div className="rounded-xl border border-zinc-200/60 dark:border-zinc-800/60 p-3">
             <div className="text-xs opacity-75">p95</div>
-            <div className="text-lg font-semibold tabular-nums">{perf.p95Ms ?? "—"}{perf.p95Ms ? " ms" : ""}</div>
+            <div className="text-lg font-semibold tabular-nums">{perf.p95Ms ?? "â€”"}{perf.p95Ms ? " ms" : ""}</div>
           </div>
         </div>
 
         <div className="mt-4">
-          <div className="text-sm font-medium mb-2">Langsamste Pfade (Ø)</div>
+          <div className="text-sm font-medium mb-2">Langsamste Pfade (Ã˜)</div>
           <div className="space-y-2">
             {slowPaths.map((r) => (
               <div key={r.path} className="flex items-center justify-between gap-3">
@@ -445,7 +449,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </Card>
 
       <Card title="Aufbewahrung der Daten" help="Aggregierte Analytics-Statistiken werden maximal 12 Monate vorgehalten (TTL 365 Tage)." className="mt-5">
-        <p className="text-sm opacity-90">Ältere Daten werden automatisch aus Redis entfernt.</p>
+        <p className="text-sm opacity-90">Ã„ltere Daten werden automatisch aus Redis entfernt.</p>
       </Card>
     </main>
   );

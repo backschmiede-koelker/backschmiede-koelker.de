@@ -1,10 +1,18 @@
 // lib/redis.ts
 import { createClient } from "redis";
 
-let client:
-  | ReturnType<typeof createClient>
-  | null = null;
-let connecting: Promise<ReturnType<typeof createClient>> | null = null;
+function createConnection(url: string) {
+  return createClient({
+    url,
+    socket: {
+      reconnectStrategy: (retries) => Math.min(1000 * 2 ** retries, 10_000),
+    },
+  });
+}
+
+type RedisConnection = ReturnType<typeof createConnection>;
+let client: RedisConnection | null = null;
+let connecting: Promise<RedisConnection> | null = null;
 
 function requireRedisUrl() {
   const url = process.env.REDIS_URL;
@@ -15,16 +23,11 @@ function requireRedisUrl() {
 }
 
 export async function getRedis() {
-  if (client?.isOpen) return client;
   if (connecting) return connecting;
+  if (client?.isOpen) return client;
 
   const url = requireRedisUrl();
-  const next = createClient({
-    url,
-    socket: {
-      reconnectStrategy: (retries) => Math.min(1000 * 2 ** retries, 10_000),
-    },
-  });
+  const next = createConnection(url);
   next.on("error", (e) => {
     if (process.env.NODE_ENV !== "production") console.error("[redis]", e);
   });

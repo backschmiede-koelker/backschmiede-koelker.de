@@ -1,5 +1,5 @@
 // auth.ts
-import NextAuth from "next-auth"
+import { getServerSession, type NextAuthOptions } from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { getPrisma } from "@/lib/prisma"
 import {
@@ -32,7 +32,11 @@ async function safeResetLoginFailures(usernameKey: string) {
   } catch {}
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+if (!process.env.NEXTAUTH_URL && process.env.AUTH_URL) {
+  process.env.NEXTAUTH_URL = process.env.AUTH_URL
+}
+
+export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 8, // 8h
@@ -94,5 +98,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session
     },
   },
+  pages: { signIn: "/login" },
   secret: process.env.AUTH_SECRET,
-})
+}
+
+export function auth() {
+  return getServerSession(authOptions)
+}

@@ -28,7 +28,7 @@
       ]
     },
     "types": [
-      "next-auth"
+      "node"
     ]
   },
   "include": [
