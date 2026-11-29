@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { WEBSITE_VERSION } from "@/version";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -8,7 +9,7 @@ const headers = {
 };
 
 export function GET() {
-  return NextResponse.json({ status: "ok" }, { status: 200, headers });
+  return NextResponse.json({ status: "ok", version: WEBSITE_VERSION }, { status: 200, headers });
 }
 
 export function HEAD() {

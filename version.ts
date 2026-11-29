@@ -1,2 +1,4 @@
 // version.ts
-export const WEBSITE_VERSION = "1.1.24";
+import packageJson from "./package.json";
+
+export const WEBSITE_VERSION = packageJson.version;
