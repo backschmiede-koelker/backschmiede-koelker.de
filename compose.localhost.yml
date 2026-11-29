@@ -1,7 +1,7 @@
 services:
   postgres_localhost:
     container_name: postgres_localhost
-    image: postgres:17-bookworm
+    image: postgres:17.12-bookworm
     restart: unless-stopped
     env_file:
       - .env.localhost
@@ -27,7 +27,7 @@ services:
 
   redis_localhost:
     container_name: redis_localhost
-    image: redis:7-bookworm
+    image: redis:7.4.12-bookworm
     restart: unless-stopped
     command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
     healthcheck:
@@ -48,10 +48,10 @@ services:
 
   backschmiede-koelker_localhost:
     container_name: backschmiede-koelker_localhost
-    image: node:20-bookworm
+    image: node:26.13.1-bookworm
     working_dir: /app
     command: >
-      sh -lc "
+      sh -euc "
         LOCK_HASH=$$(sha256sum package-lock.json | awk '{print $$1}');
         STAMP_HASH=$$(cat .docker-npm.stamp 2>/dev/null || true);
         NEEDS_INSTALL=0;

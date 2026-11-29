@@ -18,7 +18,7 @@ import {
 import { PERSON_KIND_OPTIONS } from "../options";
 import { useSortableList } from "../dnd/use-sortable-list";
 import ReorderHeader from "../dnd/reorder-header";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { Users } from "lucide-react";
 
 type Kind = "OWNER" | "MANAGER" | "TEAM_MEMBER";

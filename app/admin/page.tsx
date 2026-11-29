@@ -15,7 +15,7 @@ import {
   FaHouse,
   FaScaleBalanced,
 } from "react-icons/fa6";
-import { signOut } from "@/auth";
+import { SignOutButton } from "./components/sign-out-button";
 import { WEBSITE_VERSION } from "@/version";
 
 export const metadata: Metadata = {
@@ -210,11 +210,6 @@ function AdminTile({
 }
 
 export default function AdminHome() {
-  async function logout() {
-    "use server";
-    await signOut({ redirectTo: "/" });
-  }
-
   return (
     <main className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 md:px-8 py-6 md:py-10 min-w-0">
       <header className="mb-5 md:mb-8">
@@ -234,15 +229,15 @@ export default function AdminHome() {
             </p>
           </div>
 
-          <form action={logout} className="sm:self-start">
-            <button
+          <div className="sm:self-start">
+            <SignOutButton
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-800/10 dark:border-emerald-300/15 bg-white/80 dark:bg-white/10 px-3 py-2 text-sm shadow-sm hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition"
               title="Abmelden"
             >
               <FaRightFromBracket className="opacity-80" />
               Abmelden
-            </button>
-          </form>
+            </SignOutButton>
+          </div>
         </div>
       </header>
 

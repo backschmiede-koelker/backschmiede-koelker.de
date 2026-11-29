@@ -2,10 +2,10 @@
 services:
   backschmiede-koelker_local:
     container_name: backschmiede-koelker_local
-    image: node:20-bookworm
+    image: node:26.13.1-bookworm
     working_dir: /app
     command: >
-      sh -lc "
+      sh -euc "
         LOCK_HASH=$$(sha256sum package-lock.json | awk '{print $$1}');
         STAMP_HASH=$$(cat .docker-npm.stamp 2>/dev/null || true);
         [ \"$$LOCK_HASH\" = \"$$STAMP_HASH\" ] || (
